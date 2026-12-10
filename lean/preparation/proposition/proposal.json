@@ -1,0 +1,116 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For all numbers $n,m\\in\\mathbb{N}$ of data and ancillary qubits and every normalized pure ancillary state $|\\psi\\rangle$ on the $m$ ancillary qubits",
+      "id": "pure-ancilla",
+      "lean_fragment": "abbrev LoMonacoStabilizer.UnitState (m : ℕ) :=\n  {ψ : EuclideanSpace ℂ (LoMonacoStabilizer.Label m) // ‖ψ‖ = 1}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "of a subgroup $S$ of the $(n+m)$-qubit Pauli group that is maximal among abelian subgroups excluding $-I$. The Pauli group consists of Pauli products with scalar phases $\\{\\pm 1,\\pm i\\}$.",
+      "id": "pauli-stabilizer-group",
+      "lean_fragment": "def LoMonacoStabilizer.Phase (c : ℂ) : Prop :=\n  c = 1 ∨ c = -1 ∨ c = Complex.I ∨ c = -Complex.I\n\ndef LoMonacoStabilizer.IsPauli {n : ℕ} (u : (LoMonacoStabilizer.Operator n)ˣ) : Prop :=\n  ∃ c : ℂ, LoMonacoStabilizer.Phase c ∧ ∃ w : Fin n → LoMonacoStabilizer.Pauli,\n    (u : LoMonacoStabilizer.Operator n) = c • LoMonacoStabilizer.wordOp w\n\n/-- Every Pauli factor outside the selected register is the identity. -/\ndef LoMonacoStabilizer.IsSupportedPauli {n : ℕ} (J : Set (Fin n))\n    (u : (LoMonacoStabilizer.Operator n)ˣ) : Prop :=\n  ∃ c : ℂ, LoMonacoStabilizer.Phase c ∧ ∃ w : Fin n → LoMonacoStabilizer.Pauli,\n    (u : LoMonacoStabilizer.Operator n) = c • LoMonacoStabilizer.wordOp w ∧\n      ∀ i ∉ J, w i = LoMonacoStabilizer.Pauli.I\n\nstructure LoMonacoStabilizer.IsStabilizerGroup {n : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator n)ˣ) : Prop where\n  pauli : ∀ u ∈ S, LoMonacoStabilizer.IsPauli u\n  abelian : ∀ u ∈ S, ∀ v ∈ S, u * v = v * u\n  excludes_neg_identity : (-1 : (LoMonacoStabilizer.Operator n)ˣ) ∉ S\n  maximal : ∀ T : Subgroup (LoMonacoStabilizer.Operator n)ˣ,\n    (∀ u ∈ T, LoMonacoStabilizer.IsPauli u) →\n    (∀ u ∈ T, ∀ v ∈ T, u * v = v * u) →\n    (-1 : (LoMonacoStabilizer.Operator n)ˣ) ∉ T → S ≤ T → T = S",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A stabilizer measurement basis $B=(|\\Phi_b\\rangle)_b$ is an orthonormal basis of joint eigenvectors of a subgroup $S$",
+      "id": "stabilizer-basis",
+      "lean_fragment": "structure LoMonacoStabilizer.StabilizerBasis (n m : ℕ) where\n  group : Subgroup (LoMonacoStabilizer.Operator (n + m))ˣ\n  stabilizer : LoMonacoStabilizer.IsStabilizerGroup group\n  vectors : LoMonacoStabilizer.Label (n + m) → LoMonacoStabilizer.State (n + m)\n  orthonormal : ∀ i j, (∑ x, star (vectors i x) * vectors j x) = if i = j then 1 else 0\n  common_eigen : ∀ i, ∀ u ∈ group, ∃ eigen : ℂ,\n    Matrix.mulVec (u : LoMonacoStabilizer.Operator (n + m)) (vectors i) = eigen • vectors i\n  spans : Submodule.span ℂ (Set.range vectors) = ⊤",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\mu_b=(I\\otimes\\langle\\psi|)\\,|\\Phi_b\\rangle\\langle\\Phi_b|\\,(I\\otimes|\\psi\\rangle)",
+      "id": "effective-effects",
+      "lean_fragment": "noncomputable def LoMonacoStabilizer.ancillaEmbedding {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m) :\n    Matrix (LoMonacoStabilizer.Label (n + m)) (LoMonacoStabilizer.Label n) ℂ :=\n  (Matrix.kronecker (1 : LoMonacoStabilizer.Operator n) (Matrix.replicateCol Unit ψ.val)).submatrix\n    (Fin.appendEquiv n m).symm (fun x => (x, ()))\n\n/-- The POVM effect on the data obtained by contracting with the ancillary state. -/\nnoncomputable def LoMonacoStabilizer.effect {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m)\n    (v : LoMonacoStabilizer.State (n + m)) : LoMonacoStabilizer.Operator n :=\n  let A := LoMonacoStabilizer.ancillaEmbedding (n := n) ψ\n  A.conjTranspose * Matrix.vecMulVec v (star v) * A",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "s_\\mu(\\psi,B)=\\dim_{\\mathbb{C}}\\operatorname{span}_{\\mathbb{C}}\\{\\mu_b\\}_b.",
+      "id": "effect-span",
+      "lean_fragment": "noncomputable def LoMonacoStabilizer.smu {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m)\n    (B : LoMonacoStabilizer.StabilizerBasis n m) : ℕ :=\n  Module.finrank ℂ (Submodule.span ℂ (Set.range fun b => LoMonacoStabilizer.effect ψ (B.vectors b)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $S_n$ and $S_m$ be the subgroups of $S$ supported on the data and ancilla registers, respectively. The dimension of each subgroup is the base-two logarithm of its order. The entanglement parameter $p$ satisfies $2p=n+m-\\dim S_n-\\dim S_m$. Maximal entanglement means $p=\\min(n,m)$.",
+      "id": "entanglement",
+      "lean_fragment": "noncomputable def LoMonacoStabilizer.supportedCard {n : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator n)ˣ) (J : Set (Fin n)) : ℕ :=\n  Nat.card {u : (LoMonacoStabilizer.Operator n)ˣ // u ∈ S ∧ LoMonacoStabilizer.IsSupportedPauli J u}\n\nnoncomputable def LoMonacoStabilizer.entanglementP {n m : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator (n + m))ˣ) : ℚ :=\n  let dataDim := Nat.log 2 (LoMonacoStabilizer.supportedCard S {i | i.val < n})\n  let ancillaDim := Nat.log 2 (LoMonacoStabilizer.supportedCard S {i | n ≤ i.val})\n  ((n : ℚ) + (m : ℚ) - (dataDim : ℚ) - (ancillaDim : ℚ)) / 2\n\ndef LoMonacoStabilizer.MaximallyEntangled {n m : ℕ} (B : LoMonacoStabilizer.StabilizerBasis n m) :\n    Prop :=\n  LoMonacoStabilizer.entanglementP (n := n) (m := m) B.group = ((min n m : ℕ) : ℚ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In symbols, the conjecture asks for such a basis $B$ satisfying $s_\\mu(\\psi,B')\\leq s_\\mu(\\psi,B)$ for every stabilizer measurement basis $B'$ on those $n+m$ qubits.",
+      "id": "fixed-state-maximum",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ) (ψ : LoMonacoStabilizer.UnitState m),\n    ∃ B : LoMonacoStabilizer.StabilizerBasis n m,\n      LoMonacoStabilizer.MaximallyEntangled B ∧\n        ∀ B' : LoMonacoStabilizer.StabilizerBasis n m,\n          LoMonacoStabilizer.smu ψ B' ≤ LoMonacoStabilizer.smu ψ B",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean target formalizes the maximally entangled optimizer and its comparison with every stabilizer measurement basis for the same ancillary ket.",
+      "credit": "Gabriele Lo Monaco, Salvatore Lorenzo, Alessandro Ferraro, Mauro Paternostro, G. Massimo Palma and Luca Innocenti pose Conjecture 1 in arXiv:2510.00157v2 and prove their two-qubit-per-register case in Appendix D, Example 8. The fixed TrureTuring declaration supplies the general refutation.",
+      "motivation": "For a fixed pure ancilla, the effective measurement span measures the number of independent observables accessible on the data register. The conjecture asks whether maximal entanglement always allows an optimal measurement.",
+      "statement": "For all numbers $n,m\\in\\mathbb{N}$ of data and ancillary qubits and every normalized pure ancillary state $|\\psi\\rangle$ on the $m$ ancillary qubits, is there a stabilizer measurement basis $B$ on the joint system that is maximally entangled across the data–ancilla split and attains the greatest possible $s_\\mu$ for this same $|\\psi\\rangle$? In symbols, the conjecture asks for such a basis $B$ satisfying $s_\\mu(\\psi,B')\\leq s_\\mu(\\psi,B)$ for every stabilizer measurement basis $B'$ on those $n+m$ qubits.",
+      "title": "Lo Monaco et al., Conjecture 1 on maximal entanglement in stabilizer measurements"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 目标形式化了最大纠缠稳定子测量基的存在，并要求它对同一辅助态达到所有稳定子测量基中的最大张成维数。",
+      "credit": "Gabriele Lo Monaco、Salvatore Lorenzo、Alessandro Ferraro、Mauro Paternostro、G. Massimo Palma 和 Luca Innocenti 在 arXiv:2510.00157v2 提出猜想 1，并在附录 D 例 8 证明两个寄存器各有两个量子比特的情形。一般命题的否证归于固定 TrureTuring 声明。",
+      "motivation": "固定归一化辅助纯态后，有效测量算符的张成维数刻画数据寄存器上可重构的线性独立可观测量数目。猜想询问最大纠缠是否总能让该维数达到最优。",
+      "statement": "设数据量子比特和辅助量子比特的数目分别为 $n,m\\in\\mathbb{N}$。对任意归一化的 $m$ 比特辅助纯态 $|\\psi\\rangle$，是否都存在联合系统的一个稳定子测量基 $B$，在数据与辅助寄存器的划分上达到最大纠缠，并对固定的同一个 $|\\psi\\rangle$ 取得最大的 $s_\\mu$？也就是说，要求这样的 $B$ 对这些 $n+m$ 个量子比特上的任意稳定子测量基 $B'$ 都满足 $s_\\mu(\\psi,B')\\leq s_\\mu(\\psi,B)$。",
+      "title": "Lo Monaco 等人的稳定子测量最大纠缠猜想（猜想 1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-041317-8214-LoMonacoStabilizerMeasurementMaximalEntanglement",
+  "review_scope": {
+    "boundary_cases": "The natural-number quantifiers include zero registers. A zero-qubit register has one basis label, the empty-support subgroup is trivial, and maximal entanglement there means p = 0.",
+    "correspondence": {
+      "conclusion": "For every such input there exists a maximally entangled stabilizer basis B whose span dimension dominates that of every stabilizer basis for the same input.",
+      "correspondence": "The frozen definitions implement the ancillary embedding, rank-one compression, complex linear rank, local subgroup cardinalities, and p = min(n,m). The order of quantifiers and the inequality in wishpool_target_prop agree with the manuscript and paper.",
+      "definitions": "Equation (1) and §II define the pure-state compression, effective span and complete stabilizer basis. Equations (16)–(17) and the intervening §IV paragraph define the local support subgroups and the entanglement parameter.",
+      "hypotheses": "The data and ancillary registers have n and m qubits, and the ancillary state is a fixed normalized pure state. The measurement is an orthonormal common eigenbasis of a maximal abelian Pauli subgroup excluding −I.",
+      "reviewer": "site-review-jJMNtmomzBaHd2nbdK6D95x6Xuclto8pt8UDdnaFx_c",
+      "scope": "The proposition covers the full pure-ancilla Conjecture 1. Appendix D, Example 8 is the n = m = 2 result in the paper. Fixed-gate-count questions in §V and the extensions in §VI have separate scopes.",
+      "source_statement": "Lo Monaco et al., arXiv:2510.00157v2, §IV, Conjecture 1, PDF and printed p. 8. “For any pure |ψ⟩, the maximal value of sµ can be obtained with maximally entangled S.”"
+    },
+    "dependencies": "The frozen target imports Mathlib only. The separate proof draft imports the registered TrureTuring module at 60e05b8f00446405fcf3d4251896a4c004852ef7 to derive the negation.",
+    "domains": "The two register sizes are natural numbers. State vectors and operators are over ℂ, with finite binary labels and a norm-one ancillary subtype. The rank is natural-valued and the entanglement parameter is rational-valued.",
+    "nonvacuity": "Computational kets and product measurements exist for every size pair. Bell pairs on the paired qubits and local Z measurements on any leftovers realize the entanglement constraint.",
+    "preparer": "site-publication-2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
+    "reviewer": "site-review-jJMNtmomzBaHd2nbdK6D95x6Xuclto8pt8UDdnaFx_c",
+    "source_sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa",
+    "target_digest": "d25c380e5d5a5a219ebbc97a7182c5e823f8335cbd2fdf501f83f7763c347212"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Gabriele Lo Monaco",
+      "Salvatore Lorenzo",
+      "Alessandro Ferraro",
+      "Mauro Paternostro",
+      "G. Massimo Palma",
+      "Luca Innocenti"
+    ],
+    "locator": "§IV, Conjecture 1, printed and PDF p. 8, under “Maximal sµ and entanglement”.",
+    "path": "README.md",
+    "prior_credit": "Lo Monaco et al. pose Conjecture 1 and treat the case n = m = 2 in Appendix D, Example 8. In the cited fixed Lean declaration, TrureTuring refutes the universal statement. For one normalized three-qubit ancilla, every maximally entangled stabilizer measurement basis has span dimension at most 31, while another stabilizer measurement basis has dimension at least 32.",
+    "revision": "2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
+    "sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa"
+  },
+  "source_digest": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa",
+  "sources": {
+    "README.md": {
+      "sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix\n\nabbrev LoMonacoStabilizer.Label (n : ℕ) := Fin n → Fin 2\nabbrev LoMonacoStabilizer.State (n : ℕ) := LoMonacoStabilizer.Label n → ℂ\nabbrev LoMonacoStabilizer.Operator (n : ℕ) :=\n  Matrix (LoMonacoStabilizer.Label n) (LoMonacoStabilizer.Label n) ℂ\n\ninductive LoMonacoStabilizer.Pauli where\n  | I | X | Y | Z\n\ndef LoMonacoStabilizer.pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\ndef LoMonacoStabilizer.pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\nnoncomputable def LoMonacoStabilizer.pauliMatrix :\n    LoMonacoStabilizer.Pauli → Matrix (Fin 2) (Fin 2) ℂ\n  | .I => 1\n  | .X => LoMonacoStabilizer.pauliX\n  | .Y => Complex.I • (LoMonacoStabilizer.pauliX * LoMonacoStabilizer.pauliZ)\n  | .Z => LoMonacoStabilizer.pauliZ\n\nnoncomputable def LoMonacoStabilizer.wordOp {n : ℕ} (w : Fin n → LoMonacoStabilizer.Pauli) :\n    LoMonacoStabilizer.Operator n :=\n  Matrix.of fun x y => ∏ i, LoMonacoStabilizer.pauliMatrix (w i) (x i) (y i)\n\ndef LoMonacoStabilizer.Phase (c : ℂ) : Prop :=\n  c = 1 ∨ c = -1 ∨ c = Complex.I ∨ c = -Complex.I\n\ndef LoMonacoStabilizer.IsPauli {n : ℕ} (u : (LoMonacoStabilizer.Operator n)ˣ) : Prop :=\n  ∃ c : ℂ, LoMonacoStabilizer.Phase c ∧ ∃ w : Fin n → LoMonacoStabilizer.Pauli,\n    (u : LoMonacoStabilizer.Operator n) = c • LoMonacoStabilizer.wordOp w\n\n/-- Every Pauli factor outside the selected register is the identity. -/\ndef LoMonacoStabilizer.IsSupportedPauli {n : ℕ} (J : Set (Fin n))\n    (u : (LoMonacoStabilizer.Operator n)ˣ) : Prop :=\n  ∃ c : ℂ, LoMonacoStabilizer.Phase c ∧ ∃ w : Fin n → LoMonacoStabilizer.Pauli,\n    (u : LoMonacoStabilizer.Operator n) = c • LoMonacoStabilizer.wordOp w ∧\n      ∀ i ∉ J, w i = LoMonacoStabilizer.Pauli.I\n\nstructure LoMonacoStabilizer.IsStabilizerGroup {n : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator n)ˣ) : Prop where\n  pauli : ∀ u ∈ S, LoMonacoStabilizer.IsPauli u\n  abelian : ∀ u ∈ S, ∀ v ∈ S, u * v = v * u\n  excludes_neg_identity : (-1 : (LoMonacoStabilizer.Operator n)ˣ) ∉ S\n  maximal : ∀ T : Subgroup (LoMonacoStabilizer.Operator n)ˣ,\n    (∀ u ∈ T, LoMonacoStabilizer.IsPauli u) →\n    (∀ u ∈ T, ∀ v ∈ T, u * v = v * u) →\n    (-1 : (LoMonacoStabilizer.Operator n)ˣ) ∉ T → S ≤ T → T = S\n\nstructure LoMonacoStabilizer.StabilizerBasis (n m : ℕ) where\n  group : Subgroup (LoMonacoStabilizer.Operator (n + m))ˣ\n  stabilizer : LoMonacoStabilizer.IsStabilizerGroup group\n  vectors : LoMonacoStabilizer.Label (n + m) → LoMonacoStabilizer.State (n + m)\n  orthonormal : ∀ i j, (∑ x, star (vectors i x) * vectors j x) = if i = j then 1 else 0\n  common_eigen : ∀ i, ∀ u ∈ group, ∃ eigen : ℂ,\n    Matrix.mulVec (u : LoMonacoStabilizer.Operator (n + m)) (vectors i) = eigen • vectors i\n  spans : Submodule.span ℂ (Set.range vectors) = ⊤\n\nabbrev LoMonacoStabilizer.UnitState (m : ℕ) :=\n  {ψ : EuclideanSpace ℂ (LoMonacoStabilizer.Label m) // ‖ψ‖ = 1}\n\nnoncomputable def LoMonacoStabilizer.ancillaEmbedding {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m) :\n    Matrix (LoMonacoStabilizer.Label (n + m)) (LoMonacoStabilizer.Label n) ℂ :=\n  (Matrix.kronecker (1 : LoMonacoStabilizer.Operator n) (Matrix.replicateCol Unit ψ.val)).submatrix\n    (Fin.appendEquiv n m).symm (fun x => (x, ()))\n\n/-- The POVM effect on the data obtained by contracting with the ancillary state. -/\nnoncomputable def LoMonacoStabilizer.effect {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m)\n    (v : LoMonacoStabilizer.State (n + m)) : LoMonacoStabilizer.Operator n :=\n  let A := LoMonacoStabilizer.ancillaEmbedding (n := n) ψ\n  A.conjTranspose * Matrix.vecMulVec v (star v) * A\n\nnoncomputable def LoMonacoStabilizer.smu {n m : ℕ} (ψ : LoMonacoStabilizer.UnitState m)\n    (B : LoMonacoStabilizer.StabilizerBasis n m) : ℕ :=\n  Module.finrank ℂ (Submodule.span ℂ (Set.range fun b => LoMonacoStabilizer.effect ψ (B.vectors b)))\n\nnoncomputable def LoMonacoStabilizer.supportedCard {n : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator n)ˣ) (J : Set (Fin n)) : ℕ :=\n  Nat.card {u : (LoMonacoStabilizer.Operator n)ˣ // u ∈ S ∧ LoMonacoStabilizer.IsSupportedPauli J u}\n\nnoncomputable def LoMonacoStabilizer.entanglementP {n m : ℕ}\n    (S : Subgroup (LoMonacoStabilizer.Operator (n + m))ˣ) : ℚ :=\n  let dataDim := Nat.log 2 (LoMonacoStabilizer.supportedCard S {i | i.val < n})\n  let ancillaDim := Nat.log 2 (LoMonacoStabilizer.supportedCard S {i | n ≤ i.val})\n  ((n : ℚ) + (m : ℚ) - (dataDim : ℚ) - (ancillaDim : ℚ)) / 2\n\ndef LoMonacoStabilizer.MaximallyEntangled {n m : ℕ} (B : LoMonacoStabilizer.StabilizerBasis n m) :\n    Prop :=\n  LoMonacoStabilizer.entanglementP (n := n) (m := m) B.group = ((min n m : ℕ) : ℚ)\n\n/-- Lo Monaco et al., arXiv:2510.00157v2, Conjecture 1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ) (ψ : LoMonacoStabilizer.UnitState m),\n    ∃ B : LoMonacoStabilizer.StabilizerBasis n m,\n      LoMonacoStabilizer.MaximallyEntangled B ∧\n        ∀ B' : LoMonacoStabilizer.StabilizerBasis n m,\n          LoMonacoStabilizer.smu ψ B' ≤ LoMonacoStabilizer.smu ψ B\n",
+    "state": "preparing",
+    "target_digest": "d25c380e5d5a5a219ebbc97a7182c5e823f8335cbd2fdf501f83f7763c347212"
+  },
+  "target_id": "proposition"
+}
