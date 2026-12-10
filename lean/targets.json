@@ -24,6 +24,30 @@
           "value": "该猜想询问：当辅助纯态固定时，能否总是用数据与辅助寄存器间的最大纠缠来获得最多的可重构线性独立可观测量。"
         }
       },
+      "review": {
+        "boundary_cases": "The natural-number quantifiers include zero registers. A zero-qubit register has one basis label, the empty-support subgroup is trivial, and maximal entanglement there means p = 0.",
+        "correspondence": {
+          "conclusion": "For every such input there exists a maximally entangled stabilizer basis B whose span dimension dominates that of every stabilizer basis for the same input.",
+          "correspondence": "The frozen definitions implement the ancillary embedding, rank-one compression, complex linear rank, local subgroup cardinalities, and p = min(n,m). The order of quantifiers and the inequality in wishpool_target_prop agree with the manuscript and paper.",
+          "definitions": "Equation (1) and §II define the pure-state compression, effective span and complete stabilizer basis. Equations (16)–(17) and the intervening §IV paragraph define the local support subgroups and the entanglement parameter.",
+          "hypotheses": "The data and ancillary registers have n and m qubits, and the ancillary state is a fixed normalized pure state. The measurement is an orthonormal common eigenbasis of a maximal abelian Pauli subgroup excluding −I.",
+          "reviewer": "site-review-jJMNtmomzBaHd2nbdK6D95x6Xuclto8pt8UDdnaFx_c",
+          "scope": "The proposition covers the full pure-ancilla Conjecture 1. Appendix D, Example 8 is the n = m = 2 result in the paper. Fixed-gate-count questions in §V and the extensions in §VI have separate scopes.",
+          "source_statement": "Lo Monaco et al., arXiv:2510.00157v2, §IV, Conjecture 1, PDF and printed p. 8. “For any pure |ψ⟩, the maximal value of sµ can be obtained with maximally entangled S.”"
+        },
+        "dependencies": "The frozen target imports Mathlib only. The separate proof draft imports the registered TrureTuring module at 60e05b8f00446405fcf3d4251896a4c004852ef7 to derive the negation.",
+        "domains": "The two register sizes are natural numbers. State vectors and operators are over ℂ, with finite binary labels and a norm-one ancillary subtype. The rank is natural-valued and the entanglement parameter is rational-valued.",
+        "evidence": {
+          "audit_sha256": "eb9832a7ffb225c060c9202b9d79cf9a112ebe40155c0edf1d871ba3ae3cd06f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "321293c46397ee194f6c2b0563939c86f181c6f63cb5f58257f48cd60d7a1038"
+        },
+        "nonvacuity": "Computational kets and product measurements exist for every size pair. Bell pairs on the paired qubits and local Z measurements on any leftovers realize the entanglement constraint.",
+        "preparer": "site-publication-2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
+        "reviewer": "site-review-jJMNtmomzBaHd2nbdK6D95x6Xuclto8pt8UDdnaFx_c",
+        "source_sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa",
+        "target_digest": "d25c380e5d5a5a219ebbc97a7182c5e823f8335cbd2fdf501f83f7763c347212"
+      },
       "source": {
         "authors": [
           "Gabriele Lo Monaco",
@@ -39,7 +63,7 @@
         "revision": "2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
         "sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d25c380e5d5a5a219ebbc97a7182c5e823f8335cbd2fdf501f83f7763c347212"
     }
   }
