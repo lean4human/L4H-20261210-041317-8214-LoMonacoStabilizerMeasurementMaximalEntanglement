@@ -9,5 +9,38 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-041317-8214-LoMonacoStabilizerMeasurementMaximalEntanglement",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For all numbers $n,m\\in\\mathbb{N}$ of data and ancillary qubits and every normalized pure ancillary state $|\\psi\\rangle$ on the $m$ ancillary qubits, is there a stabilizer measurement basis $B$ on the joint system that is maximally entangled across the data–ancilla split and attains the greatest possible $s_\\mu$ for this same $|\\psi\\rangle$? In symbols, the conjecture asks for such a basis $B$ satisfying $s_\\mu(\\psi,B')\\leq s_\\mu(\\psi,B)$ for every stabilizer measurement basis $B'$ on those $n+m$ qubits.",
+          "title": "Lo Monaco et al., Conjecture 1 on maximal entanglement in stabilizer measurements",
+          "value": "The conjecture asks whether maximizing entanglement across the data–ancilla split always suffices to maximize the number of independent observables accessible with a fixed pure ancillary state."
+        },
+        "zh": {
+          "statement": "设数据量子比特和辅助量子比特的数目分别为 $n,m\\in\\mathbb{N}$。对任意归一化的 $m$ 比特辅助纯态 $|\\psi\\rangle$，是否都存在联合系统的一个稳定子测量基 $B$，在数据与辅助寄存器的划分上达到最大纠缠，并对固定的同一个 $|\\psi\\rangle$ 取得最大的 $s_\\mu$？也就是说，要求这样的 $B$ 对这些 $n+m$ 个量子比特上的任意稳定子测量基 $B'$ 都满足 $s_\\mu(\\psi,B')\\leq s_\\mu(\\psi,B)$。",
+          "title": "Lo Monaco 等人的稳定子测量最大纠缠猜想（猜想 1）",
+          "value": "该猜想询问：当辅助纯态固定时，能否总是用数据与辅助寄存器间的最大纠缠来获得最多的可重构线性独立可观测量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Gabriele Lo Monaco",
+          "Salvatore Lorenzo",
+          "Alessandro Ferraro",
+          "Mauro Paternostro",
+          "G. Massimo Palma",
+          "Luca Innocenti"
+        ],
+        "locator": "§IV, Conjecture 1, printed and PDF p. 8, under “Maximal sµ and entanglement”.",
+        "path": "README.md",
+        "prior_credit": "Lo Monaco et al. pose Conjecture 1 and treat the case n = m = 2 in Appendix D, Example 8. In the cited fixed Lean declaration, TrureTuring refutes the universal statement. For one normalized three-qubit ancilla, every maximally entangled stabilizer measurement basis has span dimension at most 31, while another stabilizer measurement basis has dimension at least 32.",
+        "revision": "2b3cebe7a44199607426f21fe0d5c629a6a33d7f",
+        "sha256": "3adb8842f0bbb932ad574062ddf09769430305e46614481d00ba9ac3d7a562fa"
+      },
+      "state": "preparing",
+      "target_digest": "d25c380e5d5a5a219ebbc97a7182c5e823f8335cbd2fdf501f83f7763c347212"
+    }
+  }
 }
